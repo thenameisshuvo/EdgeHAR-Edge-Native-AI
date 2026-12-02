@@ -1,0 +1,17 @@
+{
+  "baseline_cnn_dynamic_int8.onnx": 328.68,
+  "baseline_cnn_fp32.onnx": 1259.13,
+  "baseline_cnn_static_int8.onnx": 332.0,
+  "edge_har_s00_dynamic_int8.onnx": 49.61,
+  "edge_har_s00_fp32.onnx": 123.21,
+  "edge_har_s00_static_int8.onnx": 54.26,
+  "edge_har_s30_dynamic_int8.onnx": 37.72,
+  "edge_har_s30_fp32.onnx": 77.53,
+  "edge_har_s30_static_int8.onnx": 42.38,
+  "edge_har_s50_dynamic_int8.onnx": 31.85,
+  "edge_har_s50_fp32.onnx": 55.04,
+  "edge_har_s50_static_int8.onnx": 36.51,
+  "edge_har_s70_dynamic_int8.onnx": 27.57,
+  "edge_har_s70_fp32.onnx": 39.09,
+  "edge_har_s70_static_int8.onnx": 32.23
+}

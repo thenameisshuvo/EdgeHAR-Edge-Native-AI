@@ -1,0 +1,18 @@
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Raw downloaded UCI HAR dataset (auto-downloaded & SHA-256 verified by src/data_loader.py)
+data/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.tmp

@@ -1,0 +1,19 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /content/com7002_artefact
+plugins: langsmith-0.14.17, anyio-4.16.0, typeguard-4.6.0, platformdirs-4.14.3
+collecting ... collected 4 items
+
+tests/test_framework.py::test_local_butterworth_denoise_preserves_shape_and_dtype PASSED [ 25%]
+tests/test_framework.py::test_edge_har_net_forward_and_physical_pruning_reduces_parameters PASSED [ 50%]
+tests/test_framework.py::test_on_device_personalisation_executes_locally PASSED [ 75%]
+tests/test_framework.py::test_onnx_export_numerical_parity PASSED        [100%]
+
+=============================== warnings summary ===============================
+tests/test_framework.py::test_onnx_export_numerical_parity
+  /content/com7002_artefact/tests/test_framework.py:75: UserWarning: # 'dynamic_axes' is not recommended when dynamo=True, and may lead to 'torch._dynamo.exc.UserError: Constraints violated.' Supply the 'dynamic_shapes' argument instead if export is unsuccessful.
+    torch.onnx.export(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 4 passed, 1 warning in 8.34s =========================

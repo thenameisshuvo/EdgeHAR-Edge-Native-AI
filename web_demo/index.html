@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COM7002 Edge-Native AI — Offline Client-Side Demo</title>
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js"></script>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --teal: #14b8a6; --blue: #3b82f6; --amber: #f59e0b; --green: #22c55e; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 18px; }
+    h1 { margin: 0; font-size: 1.35rem; }
+    .badge { background: rgba(20,184,166,0.18); border: 1px solid var(--teal); color: #5eead4; padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .card h2 { margin: 0 0 12px; font-size: 1rem; color: #e2e8f0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    button, select { background: #0f172a; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; cursor: pointer; font-size: 0.9rem; }
+    button.primary { background: var(--teal); color: #042f2e; border-color: var(--teal); font-weight: 700; }
+    button.blue { background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 600; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    canvas { width: 100%; height: 170px; background: #020617; border-radius: 8px; border: 1px solid var(--border); }
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .stat { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+    .stat .val { font-size: 1.25rem; font-weight: 700; color: #38bdf8; }
+    .stat .lbl { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .bar-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 0.85rem; }
+    .bar-bg { flex: 1; height: 12px; background: #0f172a; border-radius: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--teal); transition: width 0.15s; }
+    .log { font-family: Consolas, monospace; font-size: 0.8rem; background: #020617; border: 1px solid var(--border); border-radius: 8px; padding: 10px; height: 145px; overflow-y: auto; color: #cbd5e1; white-space: pre-wrap; line-height: 1.45; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Edge-Native AI Framework — Client-Side ONNX Runtime Web Demo</h1>
+        <div class="muted">COM7002 Pathway A Prototype | Local WASM Inference + On-Device Prototype Personalisation</div>
+      </div>
+      <div class="badge" id="privacyBadge">EXTERNAL BYTES UPLOADED: 0 B (100% LOCAL)</div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Sensor Stream &amp; Local Edge Inference</h2>
+        <div class="controls">
+          <select id="subjectSelect"></select>
+          <button class="primary" id="btnNext" disabled>Run Next Window</button>
+          <button id="btnStream" disabled>Start Real-Time Stream</button>
+        </div>
+        <canvas id="waveCanvas" width="520" height="170"></canvas>
+        <div class="stat-row">
+          <div class="stat"><div class="val" id="valPred">—</div><div class="lbl">Predicted (True: <span id="valTrue">—</span>)</div></div>
+          <div class="stat"><div class="val" id="valLat">— ms</div><div class="lbl">Client-Side Edge Latency</div></div>
+          <div class="stat"><div class="val" id="valCloud">~65 ms</div><div class="lbl">Typical 4G Cloud RTT</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Activity Probabilities &amp; Privacy-Preserving Personalisation</h2>
+        <div id="probBars"></div>
+        <hr style="border-color: var(--border); margin: 14px 0;" />
+        <div class="controls">
+          <button class="blue" id="btnPersonalise" disabled>Personalise On-Device (Local RAM Only)</button>
+          <button id="btnResetPers" disabled>Reset to Global Model</button>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><div class="val" id="valGlobalAcc">—%</div><div class="lbl">Zero-Shot Global Acc</div></div>
+          <div class="stat"><div class="val" id="valPersAcc" style="color: var(--green);">—%</div><div class="lbl">On-Device Personalised</div></div>
+          <div class="stat"><div class="val" id="valAdaptMs">— ms</div><div class="lbl">Local Adaptation Time</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 16px;">
+      <h2>3. Live Telemetry &amp; Audit Log (Verify 0 External Calls in DevTools → Network)</h2>
+      <div class="log" id="logBox">Initializing ONNX Runtime Web...</div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
